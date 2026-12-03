@@ -67,7 +67,7 @@ jobs:
         uses: esphome/build-action@ae5408cdbc4f70692bf8e345c4982bca05a93667 # v8.1.0
         with:
           yaml-file: ${{ env.DEVICE_YAML }}
-          version: "2026.10.1"
+          version: "2026.11.2"
           complete-manifest: true
           release-url: ${{ github.server_url }}/${{ github.repository }}/releases
       - name: App image must stay under 90% of its app partition
@@ -229,7 +229,7 @@ jobs:
     steps:
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
-      - run: pip install esphome==2026.10.1
+      - run: pip install esphome==2026.11.2
       - name: Validate the adopted config from GitHub
         run: |
           set -o pipefail
