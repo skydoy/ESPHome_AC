@@ -455,12 +455,20 @@ def _self_test() -> None:
         real = Path(CHANGELOG)
         if real.is_file():
             original = real.read_text(encoding="utf-8")
-            updated = update_changelog(original, "0.8.0", "0.8.1", "2026.11.0", "2026-11-24")
+            # The real changelog moves on with every release: take the current version from it.
+            cur = re.search(r"^\[Unreleased\]: \S+/compare/v(\d+\.\d+\.\d+)\.\.\.HEAD$", original, re.M)
+            if not cur:
+                raise SystemExit("real changelog has no Unreleased compare link")
+            old = cur.group(1)
+            major, minor, patch = old.split(".")
+            new = f"{major}.{minor}.{int(patch) + 1}"
+            updated = update_changelog(original, old, new, "2026.11.0", "2026-11-24")
             if real.read_text(encoding="utf-8") != original:
                 raise SystemExit("self-test wrote CHANGELOG.md")
-            if "## [Unreleased]\n\n## [0.8.1] - 2026-11-24\n\n- Updated ESPHome to 2026.11.0.\n\n## [0.8.0]" not in updated:
+            if (f"## [Unreleased]\n\n## [{new}] - 2026-11-24\n\n" not in updated
+                    or f"- Updated ESPHome to 2026.11.0.\n\n## [{old}]" not in updated):
                 raise SystemExit("real changelog heading was not inserted cleanly")
-            if "v0.8.0...v0.8.1" not in updated or "v0.8.1...HEAD" not in updated:
+            if f"v{old}...v{new}" not in updated or f"v{new}...HEAD" not in updated:
                 raise SystemExit("real changelog links were not updated")
     pub = Path(".github/workflows/publish.yml")
     upd = Path(".github/workflows/update-esphome.yml")
