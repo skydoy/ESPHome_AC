@@ -9,6 +9,9 @@
 # so the author name is not checked for that one case. Any other author email
 # fails, including on a GitHub UI merge commit.
 #
+# Dependabot commits are also accepted, only with its exact identity
+# (dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>).
+#
 # Usage, from the checkout that contains both commits:
 #   tools/check-commit-authors.sh <base-sha> <head-sha>
 set -euo pipefail
@@ -17,6 +20,9 @@ REQUIRED_NAME="skydoy"
 REQUIRED_EMAIL="25871317+skydoy@users.noreply.github.com"
 AMEND="git commit --amend --author='${REQUIRED_NAME} <${REQUIRED_EMAIL}>'"
 REBASE="git rebase <base> --exec \"git commit --amend --author='${REQUIRED_NAME} <${REQUIRED_EMAIL}>' --no-edit\""
+
+BOT_NAME="dependabot[bot]"
+BOT_EMAIL="49699333+dependabot[bot]@users.noreply.github.com"
 
 GITHUB_COMMITTER_NAME="GitHub"
 GITHUB_COMMITTER_EMAIL="noreply@github.com"
@@ -92,6 +98,11 @@ if [ -n "$list" ]; then
 
     if [ "$email" = "$REQUIRED_EMAIL" ] && [ "$name" = "$REQUIRED_NAME" ]; then
       echo "ok: ${sha} ${REQUIRED_NAME} <${REQUIRED_EMAIL}> ${safe_subject}"
+      continue
+    fi
+
+    if [ "$email" = "$BOT_EMAIL" ] && [ "$name" = "$BOT_NAME" ]; then
+      echo "ok: ${sha} ${BOT_NAME} ${safe_subject}"
       continue
     fi
 
