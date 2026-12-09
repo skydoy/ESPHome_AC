@@ -182,7 +182,7 @@ jobs:
           sed -i "s|^\(\s*firmware_source:\).*|\1 \"$src\"|" "$BASE_YAML"
           grep -n "firmware_source:\|project_version:" "$BASE_YAML"
       - id: esphome
-        uses: esphome/build-action@ae5408cdbc4f70692bf8e345c4982bca05a93667 # v8.1.0
+        uses: esphome/build-action@1ea591a88df2ba3f54cdb205620eefea29400d2e # v8.2.0
         with:
           yaml-file: ${{ env.DEVICE_YAML }}
           version: ${{ needs.prepare.outputs.esphome }}
