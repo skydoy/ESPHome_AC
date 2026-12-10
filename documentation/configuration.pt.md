@@ -183,7 +183,7 @@ Exemplo para o teu builder: [`examples/my-ac-livingroom.yaml`](https://github.co
 ### Compilar localmente
 
 ```bash
-pip install esphome==2026.11.2
+pip install esphome==2026.11.3
 # Use the component from this checkout instead of the release tag on GitHub:
 esphome -s hisense_component_source ../components compile devices/hisense-m5stickc-plus2.factory.yaml
 make -C tests
@@ -193,7 +193,7 @@ A versão do ESPHome acima é a que está fixa em [`.github/workflows/publish.ym
 
 ## Publicar uma versão
 
-As notas de release do próprio repositório dizem: sobe `project_version` nos dois `devices/<board>.yaml` (e a tag no exemplo) e depois faz push de uma tag `vX.Y.Z` igual. O GitHub Actions compila o firmware com ESPHome 2026.11.2, publica o instalador e os manifestos, move a `stable` para a tag e verifica o YAML que o Device Builder gera. Publicar estas páginas não cria uma release de firmware e não muda esse workflow. [CONTRIBUTING.md](https://github.com/skydoy/ESPHome_AC/blob/main/CONTRIBUTING.md).
+As notas de release do próprio repositório dizem: sobe `project_version` nos dois `devices/<board>.yaml` (e a tag no exemplo) e depois faz push de uma tag `vX.Y.Z` igual. O GitHub Actions compila o firmware com ESPHome 2026.11.3, publica o instalador e os manifestos, move a `stable` para a tag e verifica o YAML que o Device Builder gera. Publicar estas páginas não cria uma release de firmware e não muda esse workflow. [CONTRIBUTING.md](https://github.com/skydoy/ESPHome_AC/blob/main/CONTRIBUTING.md).
 
 ## Segurança física
 

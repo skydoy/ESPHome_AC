@@ -255,7 +255,7 @@ no time zone, so the device follows the zone configured in Home Assistant. Only 
 
 ### Building locally
 ```bash
-pip install esphome==2026.11.2
+pip install esphome==2026.11.3
 # Use the component from this checkout instead of the release tag on GitHub:
 esphome -s hisense_component_source ../components compile devices/hisense-m5stickc-plus2.factory.yaml
 make -C tests
@@ -263,7 +263,7 @@ make -C tests
 
 ## Releasing
 Bump `project_version` in both `devices/<board>.yaml` (and the tag in the example), then push a
-matching tag `vX.Y.Z`: GitHub Actions builds the firmware with ESPHome 2026.11.2, then publishes
+matching tag `vX.Y.Z`: GitHub Actions builds the firmware with ESPHome 2026.11.3, then publishes
 the installer page and `firmware/manifest.json` to GitHub Pages (Settings → Pages → Source:
 **GitHub Actions**). Devices running the factory firmware pick up the new version through the
 `Firmware Update` entity. After the release, CI moves the `stable` branch to the tag (adopted
