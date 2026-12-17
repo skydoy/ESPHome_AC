@@ -52,6 +52,14 @@ substitutions:
   splash_frame_ms: "30"
   screen_check_ms: "500"
 
+# The OTA progress listener below needs a slot reserved at compile time (ESPHome 2026.12+).
+external_components:
+  - source: ${hisense_component_source}
+    components: [ota_screen]
+    refresh: ${hisense_component_refresh}
+
+ota_screen:
+
 spi:
   id: lcd_spi
   clk_pin: GPIO13
