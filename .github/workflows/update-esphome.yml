@@ -102,7 +102,15 @@ jobs:
           if [ -n "$existing" ]; then
             # Retry it: build and check the branch as it is now (fixes pushed there count), then merge and release
             # if everything passes. Without this an update that failed once stayed open forever.
-            echo "Open pull request #$existing already tracks ESPHome $latest. Checking it again."
+            echo "Open pull request #$existing already tracks ESPHome $latest. Rebuilding it on main and checking it again."
+            git fetch origin "refs/heads/$branch:refs/remotes/origin/$branch"
+            git checkout -B "$branch" "origin/$branch"
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "::error::$branch does not rebase onto main; fix the conflict on that branch"
+              exit 1
+            fi
+            git push --force-with-lease="$branch:origin/$branch" origin "HEAD:$branch"
             emit false "$esphome" "$project_version" "$branch" "$existing"
             exit 0
           fi
@@ -132,11 +140,19 @@ jobs:
           {
             echo "Updates the pinned ESPHome release from \`$old_esphome\` to \`$latest\` and bumps \`project_version\` to \`$project_version\`."
             echo
-            echo "This workflow compiles every factory board from the publish matrix, including the flash budget check, and runs validation on this branch. A pull request opened with \`GITHUB_TOKEN\` does not start other workflows. If those checks pass, the commit is merged onto \`main\` and Auto release tags \`v$project_version\` and publishes the firmware. If a check fails, this pull request stays open, no tag is created, and the next daily run checks the branch again (push the fix to this branch)."
+            echo "This workflow compiles every factory board from the publish matrix, including the flash budget check, and runs validation on this branch. A pull request opened with \`GITHUB_TOKEN\` does not start other workflows. If those checks pass, the commit is merged onto \`main\` and Auto release tags \`v$project_version\` and publishes the firmware. If a check fails, this pull request stays open, no tag is created, and the next daily run checks the branch again (a fix for an ESPHome change goes on \`main\`; this branch is rebuilt on top of it)."
             echo
             echo "Files:"
             printf '%s\n' "$files" | sed 's/^/- /'
           } > /tmp/pr-body.md
+
+          # An older update pull request is superseded by this one: close it so only one stays open.
+          # Fixes for an ESPHome change belong on main (they work on the old pin too), not on these branches.
+          gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 --json number,headRefName \
+            --jq ".[] | select((.headRefName | startswith(\"deps/esphome-\")) and .headRefName != \"$branch\") | .number" |
+          while read -r old; do
+            gh pr close "$old" --repo "$GITHUB_REPOSITORY" --delete-branch --comment "Superseded by the update to ESPHome $latest."
+          done
 
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$branch" \
             --title "Update ESPHome to $latest" --body-file /tmp/pr-body.md
