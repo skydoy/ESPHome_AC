@@ -8,6 +8,10 @@ section below, with the factory and OTA images attached.
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-17
+
+- Updated ESPHome to 2026.12.1.
+
 ## [0.8.2] - 2026-12-10
 
 - Updated ESPHome to 2026.11.3.
@@ -636,7 +640,8 @@ No firmware changes: 0.2.15 behaves exactly like 0.2.14.
 - Modular layout: `core/`, `core/boards/`, `brands/`, `devices/`.
 - ESP Web Tools installer and OTA manifest on GitHub Pages.
 
-[Unreleased]: https://github.com/skydoy/ESPHome_AC/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/skydoy/ESPHome_AC/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/skydoy/ESPHome_AC/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/skydoy/ESPHome_AC/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/skydoy/ESPHome_AC/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/skydoy/ESPHome_AC/compare/v0.7.0...v0.8.0
