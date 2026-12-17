@@ -6,7 +6,8 @@ name: Update ESPHome
 # compiles every factory board from the publish.yml matrix (a GITHUB_TOKEN pull request
 # does not start other workflows), and on success rebases it onto main and starts
 # Auto release so the patch is tagged and published. A failure leaves the pull request
-# open and does not create a tag.
+# open without a tag; every daily run checks that branch again, so a fix pushed there is
+# merged and released by the next run.
 #
 # Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests"
 # must be enabled, and Workflow permissions must allow this token to write.
@@ -99,8 +100,10 @@ jobs:
             --jq ".[] | select(.headRefName == \"$branch\" or .title == \"Update ESPHome to $latest\") | .number" \
             | head -n 1)
           if [ -n "$existing" ]; then
-            echo "Open pull request #$existing already tracks ESPHome $latest. Nothing to do."
-            emit true "$esphome" "$project_version" "$branch" "$existing"
+            # Retry it: build and check the branch as it is now (fixes pushed there count), then merge and release
+            # if everything passes. Without this an update that failed once stayed open forever.
+            echo "Open pull request #$existing already tracks ESPHome $latest. Checking it again."
+            emit false "$esphome" "$project_version" "$branch" "$existing"
             exit 0
           fi
 
@@ -129,7 +132,7 @@ jobs:
           {
             echo "Updates the pinned ESPHome release from \`$old_esphome\` to \`$latest\` and bumps \`project_version\` to \`$project_version\`."
             echo
-            echo "This workflow compiles every factory board from the publish matrix, including the flash budget check, and runs validation on this branch. A pull request opened with \`GITHUB_TOKEN\` does not start other workflows. If those checks pass, the commit is merged onto \`main\` and Auto release tags \`v$project_version\` and publishes the firmware. If a check fails, this pull request stays open and no tag is created."
+            echo "This workflow compiles every factory board from the publish matrix, including the flash budget check, and runs validation on this branch. A pull request opened with \`GITHUB_TOKEN\` does not start other workflows. If those checks pass, the commit is merged onto \`main\` and Auto release tags \`v$project_version\` and publishes the firmware. If a check fails, this pull request stays open, no tag is created, and the next daily run checks the branch again (push the fix to this branch)."
             echo
             echo "Files:"
             printf '%s\n' "$files" | sed 's/^/- /'
